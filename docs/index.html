@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173b36">
+  <meta name="description" content="Literatür taramanı düzenle, temaları karşılaştır ve iddiaları kaynak özetleriyle doğrula.">
+  <title>Literatür Matrisi</title>
+  <link rel="stylesheet" href="./stil.css">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./ikon-192.png">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip button" href="#calisma">Çalışma alanına geç</a>
+  <header class="masthead">
+    <div class="shell">
+      <a class="brand" href="./"><img src="./ikon.svg" width="36" height="36" alt="">Literatür Matrisi</a>
+      <nav aria-label="Çalışma adımları">
+        <a href="#kaynaklar">Kaynaklar</a>
+        <a href="#temalar">Temalar</a>
+        <a href="#iddialar">İddialar</a>
+      </nav>
+    </div>
+  </header>
+  <main id="calisma" class="shell">
+    <div class="intro">
+      <h1>Literatür Matrisi</h1>
+      <p>Makale özetlerini bir araya getir, temaları karşılaştır ve her iddiayı kaynağından doğrula.</p>
+    </div>
+    <section id="kaynaklar">
+      <h2>Kaynakları topla</h2>
+      <div class="workspace">
+        <form id="search">
+          <label for="query">Anahtar kelimeler</label>
+          <div class="actions search-line">
+            <input id="query" maxlength="300" placeholder="Örn. çevrimiçi öğrenme, motivasyon" required>
+            <button id="search-button" class="primary">Ara</button>
+          </div>
+          <div class="filters">
+            <label>İlk yıl <input id="from" type="number" min="1000" max="9999" placeholder="2020"></label>
+            <label>Son yıl <input id="to" type="number" min="1000" max="9999" placeholder="2026"></label>
+            <label>Dil <select id="language"><option value="">Tümü</option><option value="tr">Türkçe</option><option value="en">İngilizce</option></select></label>
+            <label>Adet <select id="count"><option>10</option><option selected>20</option><option>40</option></select></label>
+          </div>
+          <details>
+            <summary>OpenAlex API anahtarı</summary>
+            <label>OpenAlex API anahtarın (varsa) <input id="key" type="password" maxlength="256" autocomplete="off"></label>
+          </details>
+          <p class="hint">Arama sözcüklerin OpenAlex'e (yedekte Crossref'e) gönderilir; seçtiğin kaynaklar ve notların bu tarayıcıda kalır.</p>
+        </form>
+        <aside class="import" aria-label="Diğer kaynak ekleme yolları">
+          <button id="example" type="button">Örnek veri</button>
+          <details>
+            <summary>Elle ekle</summary>
+            <form id="bibliography">
+              <label>Biçim <select id="format"><option>BibTeX</option><option>RIS</option></select></label>
+              <label>BibTeX veya RIS metni <textarea id="records" rows="4" maxlength="100000" required></textarea></label>
+              <button>Metni içe al</button>
+            </form>
+            <form id="manual">
+              <label>Başlık <input id="title" maxlength="500" required></label>
+              <label>Özet <textarea id="abstract" rows="4" maxlength="24000" required></textarea></label>
+              <button>Kaynağı ekle</button>
+            </form>
+          </details>
+          <label for="upload">JSON dosyası yükle</label>
+          <input type="file" id="upload" accept=".json,application/json">
+        </aside>
+      </div>
+      <p id="source-status" role="status"></p>
+      <div class="section-line">
+        <h3>Kaynak listesi</h3>
+        <div class="actions">
+          <button id="all" type="button" disabled>Tümünü seç</button>
+          <button id="none" type="button" disabled>Seçimi kaldır</button>
+        </div>
+      </div>
+      <p id="source-count" class="hint" role="status"></p>
+      <ul id="source-list" class="source-list"></ul>
+    </section>
+    <section id="temalar">
+      <h2>Temaları karşılaştır</h2>
+      <p class="hint">Kural modu çevrimdışı çalışır. Her satıra bir tema adı ve virgülle ayrılmış anahtar kelimeler yaz.</p>
+      <form id="rules">
+        <label for="themes">Temalar (2–8)</label>
+        <textarea id="themes" rows="3" maxlength="100000" placeholder="Motivasyon: motivasyon, ilgi, katılım&#10;Geri bildirim: geri bildirim, akran"></textarea>
+        <button id="make-matrix" class="primary" disabled>Matrisi oluştur</button>
+      </form>
+      <p id="term-list" class="hint"></p>
+      <p id="rule-status" role="status"></p>
+      <div id="rule-matrix"></div>
+      <div id="matrix-actions" class="actions" hidden>
+        <button id="matrix-md">Matris Markdown</button>
+        <button id="matrix-csv">Matris CSV</button>
+      </div>
+    </section>
+    <section id="iddialar">
+      <h2>İddiaları doğrula</h2>
+      <p class="hint">İstemi Claude’a yapıştırdığında seçili kaynakların başlıkları ve özetleri Claude’a aktarılır.</p>
+      <button id="open-claude" class="primary" disabled>Claude'da aç</button>
+      <p id="prompt-status" role="status"></p>
+      <label id="prompt-copy" hidden>İstemi kopyala <textarea id="prompt" rows="5" readonly></textarea></label>
+      <form id="claude-form">
+        <label for="response">Claude'un yanıtını yapıştır</label>
+        <textarea id="response" rows="5" maxlength="100000" required></textarea>
+        <button id="parse-claude" disabled>Yanıtı incele</button>
+      </form>
+      <p id="claude-status" role="status"></p>
+      <div id="claude-result"></div>
+    </section>
+    <section id="exports">
+      <h2>Dışa aktar</h2>
+      <div class="actions">
+        <button id="report" disabled>Markdown raporu</button>
+        <button id="claims-csv" disabled>İddia CSV</button>
+        <button id="ris" disabled>Kaynaklar RIS</button>
+        <button id="print" disabled>Yazdır</button>
+      </div>
+      <div id="print-content"></div>
+    </section>
+    <section id="privacy">
+      <h2>Bu tarayıcıdaki veriler</h2>
+      <label class="check"><input id="remember" type="checkbox"> Çalışmamı bu tarayıcıda sakla</label>
+      <p class="hint">Kaynaklar, temalar ve doğrulama işaretleri yalnızca bu kutuyu işaretlediğinde tarayıcıya kaydedilir.</p>
+      <button id="delete">Verilerimi sil</button>
+      <p id="storage-status" role="status"></p>
+    </section>
+  </main>
+  <footer class="shell">
+    <p>Sayfa bir kez açıldıktan sonra çevrimdışı da çalışır.</p>
+    <a href="https://oguzhankaygin.github.io/ogrenci-proje-baslangic/#araclar">Diğer ücretsiz öğrenci araçları</a>
+  </footer>
+</body>
+</html>
